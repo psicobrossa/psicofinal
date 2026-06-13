@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PsicoGestión · Brossa</title>
+<style>
+/* ── Login ─────────────────────────────────────────────── */
+#login-screen {
+  position: fixed; inset: 0; background: #12111a;
+  display: flex; align-items: center; justify-content: center; z-index: 999;
+}
+.login-box {
+  background: #1c1b27; border: 1px solid #2e2c3e;
+  border-radius: 16px; padding: 40px 36px;
+  width: 360px; max-width: 92vw; text-align: center;
+}
+.login-box .brand { font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#E50055;font-weight:700;margin-bottom:4px; }
+.login-box h2 { font-size:20px;font-weight:700;color:#e8e6f0;margin-bottom:28px; }
+.login-field { position:relative;margin-bottom:16px; }
+.login-field input {
+  width:100%;background:#12111a;border:1px solid #2e2c3e;border-radius:8px;
+  padding:12px 44px 12px 14px;font-size:15px;color:#e8e6f0;outline:none;
+  font-family:inherit;letter-spacing:.05em;
+}
+.login-field input:focus { border-color:#E50055; }
+.eye-btn {
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;color:#7b7890;padding:4px;line-height:1;transition:color .15s;
+}
+.eye-btn:hover { color:#e8e6f0; }
+.login-error { font-size:12px;color:#E50055;margin-bottom:12px;min-height:18px; }
+.btn-login {
+  width:100%;padding:12px;background:#E50055;color:#fff;border:none;
+  border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .15s;font-family:inherit;
+}
+.btn-login:hover { opacity:.88; }
+
+/* ── Variables ─────────────────────────────────────────── */
+:root {
+  --bg:#12111a; --surface:#1c1b27; --border:#2e2c3e;
+  --accent:#E50055; --accent2:#ff3377;
+  --text:#e8e6f0; --muted:#7b7890;
+  --green:#00c896; --yellow:#f0b429; --red:#E50055;
+  --radius:10px; --font-main:'Inter',system-ui,sans-serif;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:var(--font-main);background:var(--bg);color:var(--text);min-height:100vh;display:flex; }
+
+/* ── Layout ────────────────────────────────────────────── */
+.sidebar {
+  width:220px;background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:24px 0;
+  position:fixed;top:0;left:0;height:100vh;z-index:100;
+}
+.main { margin-left:220px;flex:1;padding:32px 36px;min-height:100vh; }
+
+/* ── Sidebar ───────────────────────────────────────────── */
+.sidebar-brand { padding:0 20px 28px;border-bottom:1px solid var(--border); }
+.sidebar-brand h1 { font-size:13px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent); }
+.sidebar-brand p { font-size:11px;color:var(--muted);margin-top:2px; }
+.nav { padding:16px 0;flex:1; }
+.nav-item {
+  display:flex;align-items:center;gap:10px;padding:10px 20px;
+  font-size:13px;color:var(--muted);cursor:pointer;transition:all .15s;border-left:2px solid transparent;
+}
+.nav-item:hover { color:var(--text);background:rgba(229,0,85,.06); }
+.nav-item.active { color:var(--text);border-left-color:var(--accent);background:rgba(229,0,85,.08); }
+.nav-item .icon { width:16px;opacity:.8; }
+.nav-section { font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:16px 20px 4px; }
+
+/* ── Config ────────────────────────────────────────────── */
+.config-area { padding:16px 20px;border-top:1px solid var(--border); }
+.config-area label { font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:block;margin-bottom:6px; }
+.config-area input {
+  width:100%;background:var(--bg);border:1px solid var(--border);
+  border-radius:6px;padding:6px 8px;font-size:11px;color:var(--text);outline:none;
+}
+.config-area input:focus { border-color:var(--accent); }
+.btn-config {
+  margin-top:8px;width:100%;padding:7px;background:var(--accent);color:#fff;
+  border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:opacity .15s;
+}
+.btn-config:hover { opacity:.85; }
+
+/* ── Pages ─────────────────────────────────────────────── */
+.page { display:none; }
+.page.active { display:block; }
+
+/* ── Page header ───────────────────────────────────────── */
+.page-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:28px; }
+.page-header h2 { font-size:22px;font-weight:700; }
+.page-header p { font-size:13px;color:var(--muted);margin-top:2px; }
+
+/* ── Cards ─────────────────────────────────────────────── */
+.cards-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:28px; }
+.card { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px; }
+.card-label { font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px; }
+.card-value { font-size:26px;font-weight:700;line-height:1; }
+.card-value.accent { color:var(--accent); }
+.card-value.green  { color:var(--green); }
+.card-value.yellow { color:var(--yellow); }
+.card-sub { font-size:11px;color:var(--muted);margin-top:6px; }
+
+/* ── Botones ───────────────────────────────────────────── */
+.btn {
+  display:inline-flex;align-items:center;gap:6px;padding:9px 16px;
+  border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:opacity .15s;
+}
+.btn:hover { opacity:.85; }
+.btn-primary   { background:var(--accent);color:#fff; }
+.btn-secondary { background:var(--border);color:var(--text); }
+.btn-ghost     { background:transparent;color:var(--muted);border:1px solid var(--border); }
+.btn-danger    { background:rgba(229,0,85,.15);color:var(--accent);border:1px solid rgba(229,0,85,.3); }
+.btn-sm        { padding:5px 10px;font-size:12px; }
+.btn-green     { background:var(--green);color:#0a1a14; }
+.btn-icon      { padding:5px 7px;font-size:14px;line-height:1; }
+
+/* ── Buscador global ───────────────────────────────────── */
+.search-bar {
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:8px 14px;margin-bottom:20px;
+}
+.search-bar input {
+  flex:1;background:transparent;border:none;outline:none;
+  font-size:14px;color:var(--text);font-family:inherit;
+}
+.search-bar input::placeholder { color:var(--muted); }
+.search-bar .search-icon { color:var(--muted);font-size:15px;flex-shrink:0; }
+.search-bar .search-clear {
+  background:none;border:none;color:var(--muted);cursor:pointer;
+  font-size:16px;padding:0 2px;line-height:1;transition:color .15s;
+}
+.search-bar .search-clear:hover { color:var(--text); }
+.search-count { font-size:11px;color:var(--muted);margin-bottom:10px; }
+
+/* ── Tabla ─────────────────────────────────────────────── */
+.table-wrap { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden; }
+table { width:100%;border-collapse:collapse;font-size:13px; }
+th {
+  text-align:left;padding:12px 16px;font-size:11px;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted);background:rgba(0,0,0,.2);font-weight:600;
+}
+td { padding:11px 16px;border-top:1px solid var(--border);color:var(--text); }
+tr:hover td { background:rgba(255,255,255,.02); }
+td.acciones { white-space:nowrap; }
+
+/* ── Badge ─────────────────────────────────────────────── */
+.badge { display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600; }
+.badge-green  { background:rgba(0,200,150,.15);color:var(--green); }
+.badge-red    { background:rgba(229,0,85,.15);color:var(--accent); }
+.badge-yellow { background:rgba(240,180,41,.15);color:var(--yellow); }
+.badge-muted  { background:rgba(123,120,144,.15);color:var(--muted); }
+
+/* ── Modal ─────────────────────────────────────────────── */
+.modal-overlay {
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);
+  z-index:200;align-items:center;justify-content:center;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:28px;width:460px;max-width:95vw;max-height:90vh;overflow-y:auto;
+}
+.modal h3 { font-size:17px;font-weight:700;margin-bottom:20px; }
+.modal-footer { display:flex;gap:10px;justify-content:flex-end;margin-top:24px; }
+
+/* ── Modal Confirmación ────────────────────────────────── */
+.modal-confirm { width:380px; }
+.modal-confirm p { color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:8px; }
+.modal-confirm .detalle-registro {
+  background:var(--bg);border:1px solid var(--border);border-radius:7px;
+  padding:10px 14px;font-size:13px;margin-top:12px;color:var(--text);
+}
+
+/* ── Form ──────────────────────────────────────────────── */
+.form-row { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px; }
+.form-row.single { grid-template-columns:1fr; }
+.form-group { display:flex;flex-direction:column;gap:5px; }
+.form-group label { font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted); }
+.form-group input,
+.form-group select,
+.form-group textarea {
+  background:var(--bg);border:1px solid var(--border);border-radius:7px;
+  padding:9px 12px;font-size:13px;color:var(--text);outline:none;font-family:inherit;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus { border-color:var(--accent); }
+.form-group select option { background:var(--surface); }
+
+/* ── Turnos ────────────────────────────────────────────── */
+.turno-hoy {
+  display:flex;align-items:center;gap:14px;padding:12px 16px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;
+}
+.turno-hora { font-size:17px;font-weight:700;color:var(--accent);width:52px;flex-shrink:0; }
+.turno-nombre { font-size:14px;font-weight:600;flex:1; }
+.turno-acciones { display:flex;gap:6px; }
+
+/* ── Bars ──────────────────────────────────────────────── */
+.medio-bar { margin-bottom:10px; }
+.medio-bar-label { display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px; }
+.bar-track { height:6px;background:var(--border);border-radius:3px;overflow:hidden; }
+.bar-fill { height:100%;border-radius:3px;background:var(--accent);transition:width .4s ease; }
+
+/* ── Toast ─────────────────────────────────────────────── */
+#toast {
+  position:fixed;bottom:24px;right:24px;background:var(--surface);
+  border:1px solid var(--border);border-left:3px solid var(--green);
+  border-radius:8px;padding:12px 18px;font-size:13px;z-index:999;
+  opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none;
+}
+#toast.show { opacity:1;transform:translateY(0); }
+#toast.error { border-left-color:var(--accent); }
+
+/* ── Loading / Empty ───────────────────────────────────── */
+.loading { display:flex;align-items:center;justify-content:center;padding:48px;color:var(--muted);font-size:13px;gap:10px; }
+.spinner { width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.empty { text-align:center;padding:48px;color:var(--muted);font-size:13px; }
+
+/* ── Highlight búsqueda ────────────────────────────────── */
+mark { background:rgba(229,0,85,.25);color:var(--text);border-radius:2px;padding:0 1px; }
+
+/* ── Responsive ────────────────────────────────────────── */
+@media (max-width:768px) {
+  .sidebar { display:none; }
+  .main { margin-left:0;padding:20px 16px; }
+  .cards-grid { grid-template-columns:1fr 1fr; }
+  .form-row { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="brand">PsicoGestión</div>
+    <h2>Acceso al sistema</h2>
+    <div class="login-field">
+      <input type="password" id="login-pass" placeholder="Contraseña" onkeydown="if(event.key==='Enter')verificarLogin()"/>
+      <button class="eye-btn" onclick="toggleOjo()" title="Mostrar/ocultar">
+        <svg id="ojo-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+    <div class="login-error" id="login-error"></div>
+    <button class="btn-login" onclick="verificarLogin()">Ingresar</button>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <h1>PsicoGestión</h1>
+    <p>C. Brossa · Consultorio</p>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="mostrarPagina('dashboard',this)">
+      <span class="icon">⬛</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="mostrarPagina('agenda',this)">
+      <span class="icon">📅</span> Agenda
+    </div>
+    <div class="nav-section">Gestión</div>
+    <div class="nav-item" onclick="mostrarPagina('pacientes',this)">
+      <span class="icon">👤</span> Pacientes
+    </div>
+    <div class="nav-item" onclick="mostrarPagina('cobros',this)">
+      <span class="icon">💰</span> Cobros
+    </div>
+    <div class="nav-item" onclick="mostrarPagina('gastos',this)">
+      <span class="icon">📋</span> Gastos
+    </div>
+  </nav>
+  <div class="config-area">
+    <label>URL del Apps Script</label>
+    <input type="text" id="scriptUrl" placeholder="https://script.google.com/..."/>
+    <button class="btn-config" onclick="guardarUrl()">Guardar · Inicializar</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="page-header">
+      <div><h2>Dashboard</h2><p id="dash-fecha">Cargando...</p></div>
+      <button class="btn btn-ghost btn-sm" onclick="cargarDashboard()">↻ Actualizar</button>
+    </div>
+    <div class="cards-grid" id="dash-cards">
+      <div class="loading"><div class="spinner"></div> Cargando...</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px" id="dash-secondary"></div>
+  </div>
+
+  <!-- AGENDA -->
+  <div id="page-agenda" class="page">
+    <div class="page-header">
+      <div><h2>Agenda</h2><p id="agenda-subtitulo">Turnos de hoy</p></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <input type="date" id="agenda-fecha" style="background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:8px 12px;color:var(--text);font-size:13px;outline:none" onchange="cargarAgenda()"/>
+        <button class="btn btn-primary btn-sm" onclick="abrirModalTurno()">+ Nuevo turno</button>
+      </div>
+    </div>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="buscar-agenda" placeholder="Buscar por paciente, fecha, estado..." oninput="filtrarAgenda()"/>
+      <button class="search-clear" onclick="limpiarBusqueda('buscar-agenda',filtrarAgenda)">×</button>
+    </div>
+    <div class="search-count" id="count-agenda"></div>
+    <div id="agenda-lista"></div>
+  </div>
+
+  <!-- PACIENTES -->
+  <div id="page-pacientes" class="page">
+    <div class="page-header">
+      <div><h2>Pacientes</h2><p>Registro de pacientes</p></div>
+      <button class="btn btn-primary btn-sm" onclick="abrirModalPaciente()">+ Nuevo paciente</button>
+    </div>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="buscar-pacientes" placeholder="Buscar por nombre, DNI, teléfono, obra social..." oninput="filtrarPacientes()"/>
+      <button class="search-clear" onclick="limpiarBusqueda('buscar-pacientes',filtrarPacientes)">×</button>
+    </div>
+    <div class="search-count" id="count-pacientes"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th><th>DNI</th><th>Teléfono</th>
+            <th>Obra Social</th><th>Valor Sesión</th><th>Estado</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-pacientes">
+          <tr><td colspan="7"><div class="loading"><div class="spinner"></div> Cargando...</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- COBROS -->
+  <div id="page-cobros" class="page">
+    <div class="page-header">
+      <div><h2>Cobros</h2><p>Registro de pagos</p></div>
+      <button class="btn btn-primary btn-sm" onclick="abrirModalCobro()">+ Registrar cobro</button>
+    </div>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="buscar-cobros" placeholder="Buscar por paciente, fecha, importe, medio de pago..." oninput="filtrarCobros()"/>
+      <button class="search-clear" onclick="limpiarBusqueda('buscar-cobros',filtrarCobros)">×</button>
+    </div>
+    <div class="search-count" id="count-cobros"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th><th>Paciente</th><th>Importe</th>
+            <th>Medio</th><th>Estado</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-cobros">
+          <tr><td colspan="6"><div class="loading"><div class="spinner"></div> Cargando...</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- GASTOS -->
+  <div id="page-gastos" class="page">
+    <div class="page-header">
+      <div><h2>Gastos</h2><p>Control de egresos</p></div>
+      <button class="btn btn-primary btn-sm" onclick="abrirModalGasto()">+ Registrar gasto</button>
+    </div>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="buscar-gastos" placeholder="Buscar por concepto, categoría, fecha, importe..." oninput="filtrarGastos()"/>
+      <button class="search-clear" onclick="limpiarBusqueda('buscar-gastos',filtrarGastos)">×</button>
+    </div>
+    <div class="search-count" id="count-gastos"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th>Importe</th><th>Acciones</th></tr>
+        </thead>
+        <tbody id="tabla-gastos">
+          <tr><td colspan="5"><div class="loading"><div class="spinner"></div> Cargando...</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══════════════ MODALES ═══════════════ -->
+
+<!-- Modal Paciente (nuevo / editar) -->
+<div class="modal-overlay" id="modal-paciente">
+  <div class="modal">
+    <h3 id="modal-paciente-titulo">Nuevo paciente</h3>
+    <input type="hidden" id="p-id"/>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nombre completo</label>
+        <input type="text" id="p-nombre" placeholder="Apellido, Nombre"/>
+      </div>
+      <div class="form-group">
+        <label>DNI</label>
+        <input type="text" id="p-dni" placeholder="32123456"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Teléfono</label>
+        <input type="text" id="p-telefono" placeholder="2346-123456"/>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="p-email" placeholder="correo@ejemplo.com"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Obra Social</label>
+        <select id="p-obra">
+          <option>Particular</option><option>IOMA</option><option>OSPIP</option>
+          <option>SIS</option><option>OSDE</option><option>Swiss Medical</option><option>Otra</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Valor sesión ($)</label>
+        <input type="number" id="p-valor" placeholder="25000"/>
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-group">
+        <label>Estado</label>
+        <select id="p-estado"><option>Activo</option><option>Inactivo</option></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="cerrarModales()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarPaciente()">Guardar paciente</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Turno (nuevo / editar) -->
+<div class="modal-overlay" id="modal-turno">
+  <div class="modal">
+    <h3 id="modal-turno-titulo">Nuevo turno</h3>
+    <input type="hidden" id="t-id"/>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Fecha</label>
+        <input type="date" id="t-fecha"/>
+      </div>
+      <div class="form-group">
+        <label>Hora</label>
+        <input type="time" id="t-hora"/>
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-group">
+        <label>Paciente</label>
+        <select id="t-paciente"><option value="">— Seleccionar —</option></select>
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-group">
+        <label>Estado</label>
+        <select id="t-estado">
+          <option>Programado</option><option>Asistió</option>
+          <option>Ausente</option><option>Reprogramado</option><option>Cancelado</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-group">
+        <label>Notas</label>
+        <textarea id="t-notas" rows="2" placeholder="Observaciones..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="cerrarModales()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarTurno()">Guardar turno</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Cobro (nuevo / editar) -->
+<div class="modal-overlay" id="modal-cobro">
+  <div class="modal">
+    <h3 id="modal-cobro-titulo">Registrar cobro</h3>
+    <input type="hidden" id="c-id"/>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Fecha</label>
+        <input type="date" id="c-fecha"/>
+      </div>
+      <div class="form-group">
+        <label>Paciente</label>
+        <select id="c-paciente"><option value="">— Seleccionar —</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Importe ($)</label>
+        <input type="number" id="c-importe" placeholder="25000"/>
+      </div>
+      <div class="form-group">
+        <label>Medio de pago</label>
+        <select id="c-medio">
+          <option>Efectivo</option><option>Transferencia</option>
+          <option>Mercado Pago</option><option>Obra Social</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-group">
+        <label>Estado</label>
+        <select id="c-estado"><option>Cobrado</option><option>Pendiente</option></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="cerrarModales()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarCobro()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Gasto (nuevo / editar) -->
+<div class="modal-overlay" id="modal-gasto">
+  <div class="modal">
+    <h3 id="modal-gasto-titulo">Registrar gasto</h3>
+    <input type="hidden" id="g-id"/>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Fecha</label>
+        <input type="date" id="g-fecha"/>
+      </div>
+      <div class="form-group">
+        <label>Categoría</label>
+        <select id="g-categoria">
+          <option>Alquiler</option><option>Caja Psicólogos</option><option>Monotributo</option>
+          <option>Internet</option><option>Capacitación</option><option>Otros</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-group">
+        <label>Concepto</label>
+        <input type="text" id="g-concepto" placeholder="Descripción del gasto"/>
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-group">
+        <label>Importe ($)</label>
+        <input type="number" id="g-importe" placeholder="500000"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="cerrarModales()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarGasto()">Registrar gasto</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Confirmación Eliminación -->
+<div class="modal-overlay" id="modal-confirmar">
+  <div class="modal modal-confirm">
+    <h3>⚠️ Confirmar eliminación</h3>
+    <p>¿Está seguro de que desea eliminar este registro?<br><strong>Esta acción no se puede deshacer.</strong></p>
+    <div class="detalle-registro" id="detalle-a-eliminar"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="cerrarModales()">Cancelar</button>
+      <button class="btn btn-danger" id="btn-confirmar-eliminar">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════════════════
+const PASS = "psicobrossa2024"; // ← cambiá por tu contraseña
+
+function verificarLogin() {
+  const input = document.getElementById("login-pass").value;
+  if (input === PASS) {
+    document.getElementById("login-screen").style.display = "none";
+    sessionStorage.setItem("pg_auth", "1");
+    cargarTodo();
+  } else {
+    const err = document.getElementById("login-error");
+    err.textContent = "Contraseña incorrecta.";
+    document.getElementById("login-pass").value = "";
+    setTimeout(() => { err.textContent = ""; }, 2500);
+  }
+}
+
+function toggleOjo() {
+  const input = document.getElementById("login-pass");
+  const icon  = document.getElementById("ojo-icon");
+  if (input.type === "password") {
+    input.type = "text";
+    icon.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+      <line x1="1" y1="1" x2="23" y2="23"/>`;
+  } else {
+    input.type = "password";
+    icon.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// CONFIG & INIT
+// ══════════════════════════════════════════════════════
+let SCRIPT_URL = localStorage.getItem("psicogestión_url") || "";
+
+// Cachés locales para búsqueda sin re-fetch
+let _cachePacientes = [];
+let _cacheCobros    = [];
+let _cacheGastos    = [];
+let _cacheTurnos    = [];
+
+function guardarUrl() {
+  const url = document.getElementById("scriptUrl").value.trim();
+  if (!url) { toast("Pegá la URL del Apps Script", true); return; }
+  SCRIPT_URL = url;
+  localStorage.setItem("psicogestión_url", url);
+  api("inicializar").then(r => {
+    if (r.ok) { toast("✓ Conectado e inicializado"); cargarTodo(); }
+    else toast(r.error || "Error al inicializar", true);
+  });
+}
+
+window.addEventListener("load", () => {
+  if (SCRIPT_URL) document.getElementById("scriptUrl").value = SCRIPT_URL;
+  const hoy = new Date().toISOString().split("T")[0];
+  ["agenda-fecha","t-fecha","c-fecha","g-fecha"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = hoy;
+  });
+  if (sessionStorage.getItem("pg_auth") === "1") {
+    document.getElementById("login-screen").style.display = "none";
+    cargarTodo();
+  }
+});
+
+// ══════════════════════════════════════════════════════
+// API
+// ══════════════════════════════════════════════════════
+function api(accion, body = null) {
+  if (!SCRIPT_URL) { toast("Configurá la URL del Apps Script", true); return Promise.resolve({ error: "Sin URL" }); }
+  const url  = body ? SCRIPT_URL : `${SCRIPT_URL}?accion=${accion}`;
+  const opts = body ? { method:"POST", body:JSON.stringify({ accion, ...body }) } : {};
+  return fetch(url, opts).then(r => r.json()).catch(e => ({ error: e.message }));
+}
+
+// ══════════════════════════════════════════════════════
+// NAVEGACIÓN
+// ══════════════════════════════════════════════════════
+function mostrarPagina(nombre, el) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  document.getElementById("page-" + nombre).classList.add("active");
+  if (el) el.classList.add("active");
+  if (nombre === "dashboard") cargarDashboard();
+  if (nombre === "agenda")    cargarAgenda();
+  if (nombre === "pacientes") cargarPacientes();
+  if (nombre === "cobros")    cargarCobros();
+  if (nombre === "gastos")    cargarGastos();
+}
+
+function cargarTodo() { cargarDashboard(); }
+
+// ══════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════
+async function cargarDashboard() {
+  const d = await api("dashboard");
+  if (d.error) { toast(d.error, true); return; }
+
+  const opciones = { weekday:"long", year:"numeric", month:"long", day:"numeric" };
+  document.getElementById("dash-fecha").textContent = new Date().toLocaleDateString("es-AR", opciones);
+  const pesos = v => "$" + Number(v||0).toLocaleString("es-AR");
+
+  document.getElementById("dash-cards").innerHTML = `
+    <div class="card"><div class="card-label">Ingresos cobrados (mes)</div>
+      <div class="card-value green">${pesos(d.ingresos?.cobrados)}</div>
+      <div class="card-sub">Pendiente: ${pesos(d.ingresos?.pendiente)}</div></div>
+    <div class="card"><div class="card-label">Gastos del mes</div>
+      <div class="card-value accent">${pesos(d.gastos)}</div></div>
+    <div class="card"><div class="card-label">Resultado neto</div>
+      <div class="card-value ${(d.resultado||0)>=0?"green":"accent"}">${pesos(d.resultado)}</div></div>
+    <div class="card"><div class="card-label">Pacientes activos</div>
+      <div class="card-value">${d.pacientesActivos||0}</div></div>
+    <div class="card"><div class="card-label">Sesiones realizadas</div>
+      <div class="card-value">${d.turnos?.asistidos||0}</div>
+      <div class="card-sub">Ausentismo: ${d.turnos?.ausentismo||0}%</div></div>
+    <div class="card"><div class="card-label">Cobros hoy</div>
+      <div class="card-value green">${pesos(d.hoy?.cobros)}</div></div>`;
+
+  const turnosHtml = d.hoy?.lista?.length
+    ? d.hoy.lista.map(t => `
+        <div class="turno-hoy">
+          <div class="turno-hora">${t.Hora}</div>
+          <div class="turno-nombre">${t.Nombre}</div>
+          <span class="badge ${badgeTurno(t.Estado)}">${t.Estado}</span>
+          <div class="turno-acciones">
+            <button class="btn btn-sm btn-green" onclick="marcarTurno(${t.ID},'Asistió')">✓</button>
+            <button class="btn btn-sm btn-ghost" onclick="marcarTurno(${t.ID},'Ausente')">✗</button>
+          </div>
+        </div>`).join("")
+    : '<div class="empty">Sin turnos para hoy</div>';
+
+  const medios    = d.mediosPago || {};
+  const totalM    = Object.values(medios).reduce((s,v) => s+v, 0);
+  const medioHtml = Object.entries(medios).map(([k,v]) => `
+    <div class="medio-bar">
+      <div class="medio-bar-label"><span>${k}</span><span>${pesos(v)}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${totalM?Math.round(v/totalM*100):0}%"></div></div>
+    </div>`).join("") || '<div class="empty">Sin cobros este mes</div>';
+
+  document.getElementById("dash-secondary").innerHTML = `
+    <div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:14px">Agenda de hoy · ${d.hoy?.turnos||0} turnos</div>
+      ${turnosHtml}
+    </div>
+    <div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:14px">Ingresos por medio de pago</div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px">${medioHtml}</div>
+    </div>`;
+}
+
+function badgeTurno(e) {
+  return {"Asistió":"badge-green","Ausente":"badge-red","Programado":"badge-muted","Cancelado":"badge-red","Reprogramado":"badge-yellow"}[e]||"badge-muted";
+}
+
+async function marcarTurno(id, estado) {
+  const r = await api("actualizarEstadoTurno", { id, estado });
+  if (r.ok) { toast(`Turno marcado: ${estado}`); cargarDashboard(); }
+  else toast(r.error, true);
+}
+
+// ══════════════════════════════════════════════════════
+// BÚSQUEDA — utilidades
+// ══════════════════════════════════════════════════════
+function normalizar(str) {
+  return String(str||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+
+function coincide(registro, termino) {
+  if (!termino) return true;
+  const t = normalizar(termino);
+  return Object.values(registro).some(v => normalizar(v).includes(t));
+}
+
+function resaltar(texto, termino) {
+  if (!termino) return texto;
+  const t = termino.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  return String(texto).replace(new RegExp(t, "gi"), m => `<mark>${m}</mark>`);
+}
+
+function actualizarContador(idEl, total, filtrado) {
+  const el = document.getElementById(idEl);
+  if (!el) return;
+  el.textContent = total > 0
+    ? filtrado < total
+      ? `Mostrando ${filtrado} de ${total} registros`
+      : `${total} registros`
+    : "";
+}
+
+function limpiarBusqueda(inputId, fn) {
+  document.getElementById(inputId).value = "";
+  fn();
+}
+
+// ══════════════════════════════════════════════════════
+// AGENDA
+// ══════════════════════════════════════════════════════
+async function cargarAgenda() {
+  const fecha = document.getElementById("agenda-fecha").value;
+  document.getElementById("agenda-subtitulo").textContent =
+    "Turnos del " + new Date(fecha+"T12:00").toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"});
+  const data = await api("listarTurnos&fecha=" + fecha);
+  _cacheTurnos = Array.isArray(data) ? data : [];
+  filtrarAgenda();
+}
+
+function filtrarAgenda() {
+  const termino = document.getElementById("buscar-agenda").value.trim();
+  const lista   = _cacheTurnos.filter(t => coincide(t, termino));
+  actualizarContador("count-agenda", _cacheTurnos.length, lista.length);
+  document.getElementById("agenda-lista").innerHTML = lista.length
+    ? lista.sort((a,b)=>a.Hora>b.Hora?1:-1).map(t => `
+        <div class="turno-hoy">
+          <div class="turno-hora">${t.Hora}</div>
+          <div class="turno-nombre">${resaltar(t.Nombre, termino)}</div>
+          <span class="badge ${badgeTurno(t.Estado)}">${t.Estado}</span>
+          <div class="turno-acciones">
+            <button class="btn btn-sm btn-green" onclick="marcarDesdeAgenda(${t.ID},'Asistió')">✓ Asistió</button>
+            <button class="btn btn-sm btn-ghost" onclick="marcarDesdeAgenda(${t.ID},'Ausente')">✗ Ausente</button>
+            <button class="btn btn-icon btn-ghost" onclick="editarTurno(${t.ID})" title="Editar">✏️</button>
+            <button class="btn btn-icon btn-danger" onclick="confirmarEliminar('turno',${t.ID},'Turno: ${t.Nombre} — ${t.Fecha} ${t.Hora}')" title="Eliminar">🗑️</button>
+          </div>
+        </div>`).join("")
+    : '<div class="empty">No hay turnos para esta fecha.</div>';
+}
+
+async function marcarDesdeAgenda(id, estado) {
+  const r = await api("actualizarEstadoTurno", { id, estado });
+  if (r.ok) { toast(`Turno marcado: ${estado}`); cargarAgenda(); }
+  else toast(r.error, true);
+}
+
+// ══════════════════════════════════════════════════════
+// PACIENTES
+// ══════════════════════════════════════════════════════
+async function cargarPacientes() {
+  document.getElementById("tabla-pacientes").innerHTML =
+    '<tr><td colspan="7"><div class="loading"><div class="spinner"></div> Cargando...</div></td></tr>';
+  const data = await api("listarPacientes");
+  _cachePacientes = Array.isArray(data) ? data : [];
+  filtrarPacientes();
+}
+
+function filtrarPacientes() {
+  const termino = document.getElementById("buscar-pacientes").value.trim();
+  const lista   = _cachePacientes.filter(p => coincide(p, termino));
+  const pesos   = v => "$" + Number(v||0).toLocaleString("es-AR");
+  actualizarContador("count-pacientes", _cachePacientes.length, lista.length);
+  document.getElementById("tabla-pacientes").innerHTML = lista.length
+    ? lista.map(p => `
+        <tr>
+          <td><strong>${resaltar(p.Nombre, termino)}</strong></td>
+          <td>${resaltar(p.DNI||"—", termino)}</td>
+          <td>${resaltar(p.Teléfono||"—", termino)}</td>
+          <td>${resaltar(p.ObraSocial||"Particular", termino)}</td>
+          <td>${pesos(p.ValorSesion)}</td>
+          <td><span class="badge ${p.Estado==="Activo"?"badge-green":"badge-muted"}">${p.Estado}</span></td>
+          <td class="acciones">
+            <button class="btn btn-icon btn-ghost" onclick="editarPaciente(${p.ID})" title="Editar">✏️</button>
+            <button class="btn btn-icon btn-danger" onclick="confirmarEliminar('paciente',${p.ID},'Paciente: ${p.Nombre} — DNI ${p.DNI||"S/D"}')" title="Eliminar">🗑️</button>
+          </td>
+        </tr>`).join("")
+    : '<tr><td colspan="7"><div class="empty">No se encontraron pacientes.</div></td></tr>';
+}
+
+// ══════════════════════════════════════════════════════
+// COBROS
+// ══════════════════════════════════════════════════════
+async function cargarCobros() {
+  document.getElementById("tabla-cobros").innerHTML =
+    '<tr><td colspan="6"><div class="loading"><div class="spinner"></div> Cargando...</div></td></tr>';
+  const data = await api("listarCobros");
+  _cacheCobros = Array.isArray(data) ? data.slice().reverse() : [];
+  filtrarCobros();
+}
+
+function filtrarCobros() {
+  const termino = document.getElementById("buscar-cobros").value.trim();
+  const lista   = _cacheCobros.filter(c => coincide(c, termino));
+  const pesos   = v => "$" + Number(v||0).toLocaleString("es-AR");
+  actualizarContador("count-cobros", _cacheCobros.length, lista.length);
+  document.getElementById("tabla-cobros").innerHTML = lista.length
+    ? lista.map(c => `
+        <tr>
+          <td>${resaltar(c.Fecha||"—", termino)}</td>
+          <td>${resaltar(c.Nombre||"—", termino)}</td>
+          <td><strong>${pesos(c.Importe)}</strong></td>
+          <td>${resaltar(c.MedioPago||"—", termino)}</td>
+          <td><span class="badge ${c.Estado==="Cobrado"?"badge-green":"badge-yellow"}">${c.Estado}</span></td>
+          <td class="acciones">
+            <button class="btn btn-icon btn-ghost" onclick="editarCobro(${c.ID})" title="Editar">✏️</button>
+            <button class="btn btn-icon btn-danger" onclick="confirmarEliminar('cobro',${c.ID},'Cobro: ${c.Nombre||"S/N"} — ${pesos(c.Importe)} el ${c.Fecha||"S/F"}')" title="Eliminar">🗑️</button>
+          </td>
+        </tr>`).join("")
+    : '<tr><td colspan="6"><div class="empty">No se encontraron cobros.</div></td></tr>';
+}
+
+// ══════════════════════════════════════════════════════
+// GASTOS
+// ══════════════════════════════════════════════════════
+async function cargarGastos() {
+  document.getElementById("tabla-gastos").innerHTML =
+    '<tr><td colspan="5"><div class="loading"><div class="spinner"></div> Cargando...</div></td></tr>';
+  const data = await api("listarGastos");
+  _cacheGastos = Array.isArray(data) ? data.slice().reverse() : [];
+  filtrarGastos();
+}
+
+function filtrarGastos() {
+  const termino = document.getElementById("buscar-gastos").value.trim();
+  const lista   = _cacheGastos.filter(g => coincide(g, termino));
+  const pesos   = v => "$" + Number(v||0).toLocaleString("es-AR");
+  actualizarContador("count-gastos", _cacheGastos.length, lista.length);
+  document.getElementById("tabla-gastos").innerHTML = lista.length
+    ? lista.map(g => `
+        <tr>
+          <td>${resaltar(g.Fecha||"—", termino)}</td>
+          <td>${resaltar(g.Concepto||"—", termino)}</td>
+          <td><span class="badge badge-muted">${resaltar(g.Categoría||"—", termino)}</span></td>
+          <td><strong>${pesos(g.Importe)}</strong></td>
+          <td class="acciones">
+            <button class="btn btn-icon btn-ghost" onclick="editarGasto(${g.ID})" title="Editar">✏️</button>
+            <button class="btn btn-icon btn-danger" onclick="confirmarEliminar('gasto',${g.ID},'Gasto: ${g.Concepto||"S/D"} — ${pesos(g.Importe)} el ${g.Fecha||"S/F"}')" title="Eliminar">🗑️</button>
+          </td>
+        </tr>`).join("")
+    : '<tr><td colspan="5"><div class="empty">No se encontraron gastos.</div></td></tr>';
+}
+
+// ══════════════════════════════════════════════════════
+// EDICIÓN — abrir modales con datos precargados
+// ══════════════════════════════════════════════════════
+function editarPaciente(id) {
+  const p = _cachePacientes.find(x => String(x.ID) === String(id));
+  if (!p) return;
+  document.getElementById("modal-paciente-titulo").textContent = "Editar paciente";
+  document.getElementById("p-id").value       = p.ID;
+  document.getElementById("p-nombre").value   = p.Nombre||"";
+  document.getElementById("p-dni").value      = p.DNI||"";
+  document.getElementById("p-telefono").value = p.Teléfono||"";
+  document.getElementById("p-email").value    = p.Email||"";
+  setSelect("p-obra",   p.ObraSocial||"Particular");
+  document.getElementById("p-valor").value    = p.ValorSesion||"";
+  setSelect("p-estado", p.Estado||"Activo");
+  document.getElementById("modal-paciente").classList.add("open");
+}
+
+async function editarTurno(id) {
+  const t = _cacheTurnos.find(x => String(x.ID) === String(id));
+  if (!t) return;
+  const data  = await api("listarPacientes");
+  const lista = Array.isArray(data) ? data : [];
+  document.getElementById("t-paciente").innerHTML =
+    '<option value="">— Seleccionar —</option>' +
+    lista.map(p => `<option value="${p.ID}" ${String(p.ID)===String(t.PacienteID)?"selected":""}>${p.Nombre}</option>`).join("");
+  document.getElementById("modal-turno-titulo").textContent = "Editar turno";
+  document.getElementById("t-id").value    = t.ID;
+  document.getElementById("t-fecha").value = t.Fecha||"";
+  document.getElementById("t-hora").value  = t.Hora||"";
+  setSelect("t-estado", t.Estado||"Programado");
+  document.getElementById("t-notas").value = t.Notas||"";
+  document.getElementById("modal-turno").classList.add("open");
+}
+
+async function editarCobro(id) {
+  const c = _cacheCobros.find(x => String(x.ID) === String(id));
+  if (!c) return;
+  const data  = await api("listarPacientes");
+  const lista = Array.isArray(data) ? data : [];
+  document.getElementById("c-paciente").innerHTML =
+    '<option value="">— Seleccionar —</option>' +
+    lista.map(p => `<option value="${p.ID}" ${String(p.ID)===String(c.PacienteID)?"selected":""}>${p.Nombre}</option>`).join("");
+  document.getElementById("modal-cobro-titulo").textContent = "Editar cobro";
+  document.getElementById("c-id").value      = c.ID;
+  document.getElementById("c-fecha").value   = c.Fecha||"";
+  document.getElementById("c-importe").value = c.Importe||"";
+  setSelect("c-medio",  c.MedioPago||"Efectivo");
+  setSelect("c-estado", c.Estado||"Cobrado");
+  document.getElementById("modal-cobro").classList.add("open");
+}
+
+function editarGasto(id) {
+  const g = _cacheGastos.find(x => String(x.ID) === String(id));
+  if (!g) return;
+  document.getElementById("modal-gasto-titulo").textContent = "Editar gasto";
+  document.getElementById("g-id").value        = g.ID;
+  document.getElementById("g-fecha").value     = g.Fecha||"";
+  setSelect("g-categoria", g.Categoría||"Otros");
+  document.getElementById("g-concepto").value  = g.Concepto||"";
+  document.getElementById("g-importe").value   = g.Importe||"";
+  document.getElementById("modal-gasto").classList.add("open");
+}
+
+function setSelect(id, valor) {
+  const sel = document.getElementById(id);
+  for (let i = 0; i < sel.options.length; i++) {
+    if (sel.options[i].value === valor || sel.options[i].text === valor) {
+      sel.selectedIndex = i; return;
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// MODALES — abrir nuevos
+// ══════════════════════════════════════════════════════
+function abrirModalPaciente() {
+  document.getElementById("modal-paciente-titulo").textContent = "Nuevo paciente";
+  document.getElementById("p-id").value = "";
+  ["p-nombre","p-dni","p-telefono","p-email","p-valor"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("modal-paciente").classList.add("open");
+}
+
+async function abrirModalTurno() {
+  const data  = await api("listarPacientes");
+  const lista = Array.isArray(data) ? data.filter(p=>p.Estado==="Activo") : [];
+  document.getElementById("t-paciente").innerHTML =
+    '<option value="">— Seleccionar —</option>' +
+    lista.map(p=>`<option value="${p.ID}">${p.Nombre}</option>`).join("");
+  document.getElementById("modal-turno-titulo").textContent = "Nuevo turno";
+  document.getElementById("t-id").value = "";
+  document.getElementById("t-notas").value = "";
+  document.getElementById("modal-turno").classList.add("open");
+}
+
+async function abrirModalCobro() {
+  const data  = await api("listarPacientes");
+  const lista = Array.isArray(data) ? data.filter(p=>p.Estado==="Activo") : [];
+  document.getElementById("c-paciente").innerHTML =
+    '<option value="">— Seleccionar —</option>' +
+    lista.map(p=>`<option value="${p.ID}">${p.Nombre}</option>`).join("");
+  document.getElementById("modal-cobro-titulo").textContent = "Registrar cobro";
+  document.getElementById("c-id").value = "";
+  document.getElementById("c-importe").value = "";
+  document.getElementById("modal-cobro").classList.add("open");
+}
+
+function abrirModalGasto() {
+  document.getElementById("modal-gasto-titulo").textContent = "Registrar gasto";
+  document.getElementById("g-id").value = "";
+  ["g-concepto","g-importe"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("modal-gasto").classList.add("open");
+}
+
+function cerrarModales() {
+  document.querySelectorAll(".modal-overlay").forEach(m => m.classList.remove("open"));
+}
+document.querySelectorAll(".modal-overlay").forEach(m => {
+  m.addEventListener("click", e => { if (e.target===m) cerrarModales(); });
+});
+
+// ══════════════════════════════════════════════════════
+// GUARDAR (nuevo + editar unificado)
+// ══════════════════════════════════════════════════════
+async function guardarPaciente() {
+  const id   = document.getElementById("p-id").value;
+  const body = {
+    nombre:     document.getElementById("p-nombre").value.trim(),
+    dni:        document.getElementById("p-dni").value.trim(),
+    telefono:   document.getElementById("p-telefono").value.trim(),
+    email:      document.getElementById("p-email").value.trim(),
+    obraSocial: document.getElementById("p-obra").value,
+    valorSesion:document.getElementById("p-valor").value,
+    estado:     document.getElementById("p-estado").value,
+  };
+  if (!body.nombre) { toast("El nombre es obligatorio", true); return; }
+  const accion = id ? "editarPaciente" : "agregarPaciente";
+  if (id) body.id = id;
+  const r = await api(accion, body);
+  if (r.ok) { toast(id ? "Paciente actualizado ✓" : "Paciente registrado ✓"); cerrarModales(); cargarPacientes(); }
+  else toast(r.error || "Error", true);
+}
+
+async function guardarTurno() {
+  const id    = document.getElementById("t-id").value;
+  const pacId = document.getElementById("t-paciente").value;
+  if (!pacId) { toast("Seleccioná un paciente", true); return; }
+  const body = {
+    fecha:      document.getElementById("t-fecha").value,
+    hora:       document.getElementById("t-hora").value,
+    pacienteId: pacId,
+    estado:     document.getElementById("t-estado").value,
+    notas:      document.getElementById("t-notas").value,
+  };
+  if (id) body.id = id;
+  const accion = id ? "editarTurno" : "agregarTurno";
+  const r = await api(accion, body);
+  if (r.ok) { toast(id ? "Turno actualizado ✓" : "Turno guardado ✓"); cerrarModales(); cargarAgenda(); }
+  else toast(r.error || "Error", true);
+}
+
+async function guardarCobro() {
+  const id   = document.getElementById("c-id").value;
+  const body = {
+    fecha:      document.getElementById("c-fecha").value,
+    pacienteId: document.getElementById("c-paciente").value,
+    importe:    document.getElementById("c-importe").value,
+    medioPago:  document.getElementById("c-medio").value,
+    estado:     document.getElementById("c-estado").value,
+  };
+  if (!body.importe) { toast("Ingresá el importe", true); return; }
+  if (id) body.id = id;
+  const accion = id ? "editarCobro" : "registrarCobro";
+  const r = await api(accion, body);
+  if (r.ok) { toast(id ? "Cobro actualizado ✓" : "Cobro registrado ✓"); cerrarModales(); cargarCobros(); }
+  else toast(r.error || "Error", true);
+}
+
+async function guardarGasto() {
+  const id   = document.getElementById("g-id").value;
+  const body = {
+    fecha:     document.getElementById("g-fecha").value,
+    concepto:  document.getElementById("g-concepto").value.trim(),
+    categoria: document.getElementById("g-categoria").value,
+    importe:   document.getElementById("g-importe").value,
+  };
+  if (!body.importe || !body.concepto) { toast("Completá los campos", true); return; }
+  if (id) body.id = id;
+  const accion = id ? "editarGasto" : "agregarGasto";
+  const r = await api(accion, body);
+  if (r.ok) { toast(id ? "Gasto actualizado ✓" : "Gasto registrado ✓"); cerrarModales(); cargarGastos(); }
+  else toast(r.error || "Error", true);
+}
+
+// ══════════════════════════════════════════════════════
+// ELIMINACIÓN CON CONFIRMACIÓN
+// ══════════════════════════════════════════════════════
+function confirmarEliminar(tipo, id, descripcion) {
+  document.getElementById("detalle-a-eliminar").textContent = descripcion;
+  const btn = document.getElementById("btn-confirmar-eliminar");
+  btn.onclick = () => ejecutarEliminar(tipo, id);
+  document.getElementById("modal-confirmar").classList.add("open");
+}
+
+async function ejecutarEliminar(tipo, id) {
+  const accion = {
+    paciente: "eliminarPaciente",
+    turno:    "eliminarTurno",
+    cobro:    "eliminarCobro",
+    gasto:    "eliminarGasto"
+  }[tipo];
+  if (!accion) return;
+  const r = await api(accion, { id });
+  cerrarModales();
+  if (r.ok) {
+    toast("Registro eliminado ✓");
+    if (tipo === "paciente") cargarPacientes();
+    if (tipo === "turno")    cargarAgenda();
+    if (tipo === "cobro")    cargarCobros();
+    if (tipo === "gasto")    cargarGastos();
+  } else {
+    toast(r.error || "No se pudo eliminar", true);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════
+function toast(msg, error = false) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className   = "show" + (error ? " error" : "");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.className = ""; }, 3000);
+}
+</script>
+</body>
+</html>
